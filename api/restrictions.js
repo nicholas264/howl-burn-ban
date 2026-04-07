@@ -8,6 +8,8 @@ const NWS_HEADERS = {
   'User-Agent': 'HowlBurnBanMap/1.0 (contact@howlcampfires.com)',
   Accept: 'application/geo+json',
 };
+const ZONE_TIMEOUT_MS = 4000;  // per-zone fetch timeout
+const MAX_ZONES = 60;          // cap to stay well within function timeout
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -18,7 +20,6 @@ export default async function handler(req, res) {
     res.status(200).json(data);
   } catch (err) {
     console.error('Restrictions fetch failed:', err);
-    // Fall back to empty so the map still loads
     res.status(200).json({ error: err.message, lastUpdated: new Date().toISOString(), source: 'error', features: [] });
   }
 }
@@ -35,19 +36,16 @@ async function fetchRestrictions() {
     watchesRes.json(),
   ]);
 
-  // Build a map of zoneId → stage (Stage 2 wins if a zone has both)
-  const zoneStageMap = new Map(); // zoneId (e.g. "COZ089") → stage number
+  // Build map of zoneId → stage (Stage 2 wins)
+  const zoneStageMap = new Map();
 
   for (const alert of watches.features || []) {
-    const zones = extractZoneIds(alert);
-    for (const zoneId of zones) {
+    for (const zoneId of extractZoneIds(alert)) {
       if (!zoneStageMap.has(zoneId)) zoneStageMap.set(zoneId, 1);
     }
   }
-
   for (const alert of warnings.features || []) {
-    const zones = extractZoneIds(alert);
-    for (const zoneId of zones) {
+    for (const zoneId of extractZoneIds(alert)) {
       zoneStageMap.set(zoneId, 2); // Stage 2 overwrites Stage 1
     }
   }
@@ -56,77 +54,65 @@ async function fetchRestrictions() {
     return { lastUpdated: new Date().toISOString(), source: 'nws', features: [] };
   }
 
-  // Fetch zone geometries in parallel (batched to avoid overwhelming NWS)
-  const zoneIds = [...zoneStageMap.keys()];
-  const BATCH_SIZE = 20;
-  const features = [];
-
-  for (let i = 0; i < zoneIds.length; i += BATCH_SIZE) {
-    const batch = zoneIds.slice(i, i + BATCH_SIZE);
-    const results = await Promise.all(
-      batch.map(zoneId => fetchZoneFeature(zoneId, zoneStageMap.get(zoneId)))
-    );
-    for (const f of results) {
-      if (f) features.push(f);
-    }
-  }
+  // Cap zone count and fetch ALL in parallel (fastest approach)
+  const zoneIds = [...zoneStageMap.keys()].slice(0, MAX_ZONES);
+  const features = await Promise.all(
+    zoneIds.map(zoneId => fetchZoneFeature(zoneId, zoneStageMap.get(zoneId)))
+  );
 
   return {
     lastUpdated: new Date().toISOString(),
     source: 'nws',
-    features,
+    features: features.filter(Boolean),
   };
 }
 
 function extractZoneIds(alert) {
   const ids = new Set();
-
-  // From affectedZones URLs: "https://api.weather.gov/zones/fire/COZ089"
   for (const url of alert.properties?.affectedZones || []) {
     const match = url.match(/\/zones\/fire\/([A-Z]{2}Z\d+)$/);
     if (match) ids.add(match[1]);
   }
-
-  // Fallback: from geocode.UGC array
   for (const code of alert.properties?.geocode?.UGC || []) {
     if (/^[A-Z]{2}Z\d+$/.test(code)) ids.add(code);
   }
-
   return ids;
 }
 
 async function fetchZoneFeature(zoneId, stage) {
   try {
-    const res = await fetch(`${NWS_BASE}/zones/fire/${zoneId}`, { headers: NWS_HEADERS });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ZONE_TIMEOUT_MS);
+
+    const res = await fetch(`${NWS_BASE}/zones/fire/${zoneId}`, {
+      headers: NWS_HEADERS,
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+
     if (!res.ok) return null;
 
     const data = await res.json();
     const props = data.properties || {};
     const coords = data.geometry?.coordinates?.[0];
 
-    // Compute centroid from polygon ring
-    let lat, lng;
-    if (coords && coords.length > 0) {
-      const flat = coords.flat(1);
-      lng = flat.reduce((s, c) => s + c[0], 0) / flat.length;
-      lat = flat.reduce((s, c) => s + c[1], 0) / flat.length;
-    } else {
-      return null; // No geometry — skip
-    }
+    if (!coords || coords.length === 0) return null;
 
-    const state = props.state || zoneId.slice(0, 2);
-    const name = props.name || zoneId;
+    // Flatten multi-ring polygons and compute centroid
+    const flat = Array.isArray(coords[0][0]) ? coords.flat(1) : coords;
+    const lat = flat.reduce((s, c) => s + c[1], 0) / flat.length;
+    const lng = flat.reduce((s, c) => s + c[0], 0) / flat.length;
 
     return {
       id: zoneId,
-      name,
-      state,
+      name: props.name || zoneId,
+      state: props.state || zoneId.slice(0, 2),
       stage,
       type: 'Fire Weather Zone',
       lat,
       lng,
     };
   } catch {
-    return null;
+    return null; // timeout or fetch error — skip this zone
   }
 }

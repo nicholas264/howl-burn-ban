@@ -13,14 +13,17 @@ export default function App() {
   const [filter, setFilter] = useState('all');
 
   useEffect(() => {
-    fetch('/api/restrictions')
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+
+    fetch('/api/restrictions', { signal: controller.signal })
       .then(r => r.json())
       .then(data => {
         setRestrictions(data.features || []);
         setLastUpdated(data.lastUpdated);
       })
       .catch(() => setRestrictions([]))
-      .finally(() => setLoading(false));
+      .finally(() => { clearTimeout(timer); setLoading(false); });
   }, []);
 
   const filtered = restrictions.filter(r =>
