@@ -6,7 +6,11 @@ export default function Header({ lastUpdated }) {
   return (
     <header className="header">
       <div className="header-left">
-        <div className="logo"><span className="logo-bold">HOWL</span> / Burn Ban Map</div>
+        <img
+          src="https://www.howlcampfires.com/cdn/shop/files/HowlCampfires_Primary_UnStacked-blue-orng.png?v=1653057036&width=2917"
+          alt="HOWL Campfires"
+          style={{ height: 28, width: 'auto', display: 'block' }}
+        />
         <div className="header-sub">Live NWS fire weather alerts · updated daily</div>
       </div>
       <div className="header-right">
