@@ -1,4 +1,4 @@
-const SHOP_URL = 'https://howlcampfire.com/collections/all';
+const SHOP_URL = 'https://www.howlcampfires.com';
 
 export default function InfoPanel({ feature, onClose }) {
   if (!feature) {
