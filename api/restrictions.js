@@ -13,7 +13,7 @@ const MAX_ZONES = 60;          // cap to stay well within function timeout
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate');
+  res.setHeader('Cache-Control', 's-maxage=21600, stale-while-revalidate=86400');
 
   try {
     const data = await fetchRestrictions();
