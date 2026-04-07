@@ -41,7 +41,7 @@ export default function App() {
           {loading ? (
             <div className="loading">Loading burn ban data…</div>
           ) : (
-            <BurnBanMap features={filtered} selected={selected} onSelect={setSelected} />
+            <BurnBanMap features={filtered} selected={selected} onSelect={setSelected} filterKey={filter} />
           )}
           <Legend filter={filter} setFilter={setFilter} counts={counts} />
         </div>

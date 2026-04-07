@@ -7,7 +7,7 @@ export default function Header({ lastUpdated }) {
     <header className="header">
       <div className="header-left">
         <div className="logo"><span className="logo-bold">HOWL</span> / Burn Ban Map</div>
-        <div className="header-sub">Live fire restrictions across the USA</div>
+        <div className="header-sub">Live NWS fire weather alerts · updated daily</div>
       </div>
       <div className="header-right">
         {updated && <div className="updated">Updated {updated}</div>}

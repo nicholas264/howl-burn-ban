@@ -1,11 +1,27 @@
-// Called daily by Vercel Cron (see vercel.json)
-// Will trigger re-fetch and cache-bust when real data source is wired in
+// Called daily by Vercel Cron (see vercel.json) to warm the restrictions cache.
 
 export default async function handler(req, res) {
-  // Verify this is a cron call (Vercel sets this header)
   if (req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
-  // For now just acknowledge — cache-bust logic goes here once data is live
-  res.status(200).json({ ok: true, refreshed: new Date().toISOString() });
+
+  try {
+    // Hit the restrictions endpoint so it re-fetches NWS data and warms the edge cache
+    const base = process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : 'http://localhost:3000';
+
+    const r = await fetch(`${base}/api/restrictions`, {
+      headers: { 'Cache-Control': 'no-cache' },
+    });
+
+    const data = await r.json();
+    res.status(200).json({
+      ok: true,
+      refreshed: new Date().toISOString(),
+      featureCount: data.features?.length ?? 0,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 }
