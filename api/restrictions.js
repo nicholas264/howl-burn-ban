@@ -49,4 +49,9 @@ const MOCK_BANS = [
   { id: 'ca-angeles',  name: 'Angeles National Forest',     state: 'CA', stage: 2, type: 'National Forest', lat: 34.3,  lng: -118.0 },
   { id: 'tx-hill',     name: 'Hill Country (Kerr County)',  state: 'TX', stage: 1, type: 'County',          lat: 30.0,  lng: -99.3  },
   { id: 'sd-black',    name: 'Black Hills National Forest', state: 'SD', stage: 1, type: 'National Forest', lat: 44.0,  lng: -103.7 },
+  // Stage 3 examples
+  { id: 'co-jefferson', name: 'Jefferson County',           state: 'CO', stage: 3, type: 'County',          lat: 39.6,  lng: -105.1 },
+  { id: 'co-douglas',   name: 'Douglas County',             state: 'CO', stage: 3, type: 'County',          lat: 39.3,  lng: -104.9 },
+  { id: 'az-tonto',     name: 'Tonto National Forest',      state: 'AZ', stage: 3, type: 'National Forest', lat: 33.8,  lng: -111.0 },
+  { id: 'nm-lincoln',   name: 'Lincoln National Forest',    state: 'NM', stage: 3, type: 'National Forest', lat: 32.9,  lng: -105.6 },
 ];

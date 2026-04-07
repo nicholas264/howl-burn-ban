@@ -30,6 +30,7 @@ export default function App() {
   const counts = {
     stage1: restrictions.filter(r => r.stage === 1).length,
     stage2: restrictions.filter(r => r.stage === 2).length,
+    stage3: restrictions.filter(r => r.stage === 3).length,
   };
 
   return (

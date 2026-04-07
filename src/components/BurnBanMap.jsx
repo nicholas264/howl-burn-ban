@@ -2,8 +2,9 @@ import { MapContainer, TileLayer, CircleMarker, Tooltip, useMap } from 'react-le
 import 'leaflet/dist/leaflet.css';
 
 const STAGE_COLORS = {
-  1: '#F5A623',
+  1: '#F5C518',
   2: '#DC440A',
+  3: '#8B0000',
 };
 
 // Fly to selected feature
@@ -25,7 +26,7 @@ export default function BurnBanMap({ features, selected, onSelect }) {
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
       />
 
       {features.map(f => (

@@ -4,12 +4,12 @@
 
 :root {
   --flame: #DC440A;
-  --amber: #F5A623;
-  --bg: #0f1114;
-  --surface: #181c21;
-  --border: #2a2f38;
-  --text: #e8e2d4;
-  --muted: #7a8090;
+  --amber: #c9a000;
+  --bg: #f4efe6;
+  --surface: #ffffff;
+  --border: #ddd8cc;
+  --text: #1a1f26;
+  --muted: #6b7280;
 }
 
 body {
@@ -88,7 +88,7 @@ body {
   bottom: 32px;
   left: 16px;
   z-index: 1000;
-  background: rgba(24, 28, 33, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 14px 16px;
@@ -97,6 +97,7 @@ body {
   gap: 8px;
   min-width: 200px;
   backdrop-filter: blur(8px);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
 }
 
 .legend-title {
@@ -194,8 +195,9 @@ body {
   text-transform: uppercase;
   width: fit-content;
 }
-.stage-1 { background: rgba(245,166,35,0.18); color: var(--amber); border: 1px solid rgba(245,166,35,0.4); }
+.stage-1 { background: rgba(245,197,24,0.18); color: #c9a000; border: 1px solid rgba(245,197,24,0.5); }
 .stage-2 { background: rgba(220,68,10,0.18); color: var(--flame); border: 1px solid rgba(220,68,10,0.4); }
+.stage-3 { background: rgba(139,0,0,0.18); color: #c0392b; border: 1px solid rgba(139,0,0,0.5); }
 
 .info-name {
   font-size: 18px;
@@ -236,6 +238,7 @@ body {
   margin-top: 4px;
 }
 .ban-cta:hover { opacity: 0.9; }
+.stage1-cta { background: #b07d00; }
 
 .info-disclaimer {
   font-size: 9px;
@@ -248,16 +251,17 @@ body {
 }
 
 /* ── Leaflet overrides ───────────────────────────────────────────────── */
-.leaflet-container { background: #0f1114; }
+.leaflet-container { background: #e8e0d0; }
 .leaflet-control-zoom a {
   background: var(--surface) !important;
   color: var(--text) !important;
   border-color: var(--border) !important;
 }
 .leaflet-tooltip {
-  background: rgba(24,28,33,0.96) !important;
+  background: rgba(255,255,255,0.97) !important;
   border: 1px solid var(--border) !important;
   color: var(--text) !important;
   border-radius: 4px !important;
   font-family: 'JetBrains Mono', monospace !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12) !important;
 }
